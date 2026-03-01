@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- Блок "О БАНКЕ" с основателями -->
+<div class="card mb-5 p-4 border-0" style="background: linear-gradient(45deg, #1a1a1a, #252525);">
+    <div class="row align-items-center">
+        <div class="col-md-7">
+            <h2 class="text-gold mb-3" style="font-family: 'Playfair Display';">История Успеха</h2>
+            <p class="fs-5" style="line-height: 1.8;">
+                Этот уникальный финтех-проект был создан в стенах <strong>СПбГЭУ</strong>.
+                Мы объединили академические знания и передовые технологии.
+            </p>
+            <div class="mt-4 ps-3 border-start border-3 border-warning">
+                <p class="mb-1"><strong>Комков Ярослав Викторович</strong> — студент СПбГЭУ, Директор банка и главный идеолог стратегии развития.</p>
+                <p class="mb-0"><strong>Аминов Хакимджон Иномджонович</strong> — сооснователь, технический директор и архитектор системы.</p>
+            </div>
+            <p class="mt-4 text-muted small">
+                "Мы создали Комков Premium, чтобы показать, как должен выглядеть банкинг будущего."
+            </p>
+        </div>
+        <div class="col-md-5 text-center">
+            <!-- Картинка: Современное здание + Студенты -->
+            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1632&q=80"
+                 class="img-fluid rounded-3 shadow-lg mb-3" alt="Office" style="opacity: 0.8;">
+            <div class="d-flex justify-content-center gap-2">
+                 <span class="badge bg-warning text-dark">СПбГЭУ</span>
+                 <span class="badge bg-secondary">FinTech 2024</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Статистика -->
+<h3 class="text-white mb-4 ps-2 border-start border-4 border-warning">Финансовые показатели</h3>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card p-4 h-100">
+            <h6 class="text-secondary text-uppercase">Капитал под управлением</h6>
+            <h1 class="text-gold display-4 fw-bold">{{ total|money }} ₽</h1>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-4 h-100">
+            <h6 class="text-secondary text-uppercase">Количество договоров</h6>
+            <h1 class="text-white display-4">{{ count }}</h1>
+            <small class="text-success"><i class="fa-solid fa-arrow-up"></i> +5 за неделю</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100 p-3">
+            <h5 class="mb-4">Портфель по продуктам</h5>
+            <canvas id="typeChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 p-3">
+            <h5 class="mb-4">Динамика вкладов</h5>
+            <canvas id="lineChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Цвета графиков под стиль "Золото"
+    Chart.defaults.color = '#888';
+    Chart.defaults.borderColor = '#333';
+
+    new Chart(document.getElementById('typeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ c1_labels|safe }},
+            datasets: [{
+                data: {{ c1_values|safe }},
+                backgroundColor: ['#d4af37', '#8a6e1e', '#f3e5ab', '#555'],
+                borderWidth: 0
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+            labels: {{ c2_labels|safe }},
+            datasets: [{
+                label: 'Объем средств',
+                data: {{ c2_values|safe }},
+                borderColor: '#d4af37',
+                backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: { scales: { y: { grid: { color: '#333' } }, x: { grid: { display: false } } } }
+    });
+</script>
+{% endblock %}

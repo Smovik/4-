@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Infinity Bank | Private Banking</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Иконки FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Анимации Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+            --accent-color: #00d2ff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #2d3436;
+            overflow-x: hidden;
+        }
+
+        /* Красивая шапка */
+        .navbar {
+            background: var(--primary-gradient);
+            padding: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: white !important;
+        }
+
+        /* Карточки с эффектом стекла и анимацией при наведении */
+        .glass-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        /* Поля ввода */
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            background-color: #f9f9f9;
+            transition: 0.3s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #2C5364;
+            background-color: white;
+            box-shadow: none;
+        }
+
+        /* Кнопка "Оформить" */
+        .btn-luxury {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        .btn-luxury:hover {
+            opacity: 0.95;
+            color: #fff;
+            transform: scale(1.02);
+        }
+
+        /* Лист договора (эффект бумаги) */
+        .paper-sheet {
+            background: #fff;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.3), 0 0 40px rgba(0,0,0,0.1) inset;
+            border-radius: 2px;
+            min-height: 400px;
+        }
+        .paper-sheet::before {
+            content: "";
+            position: absolute;
+            top: 0; bottom: 0; left: 0; width: 30px;
+            background: repeating-linear-gradient(white, white 19px, #f0f0f0 20px);
+            border-right: 1px solid #ddd;
+        }
+
+        /* Стили таблицы */
+        .table-luxury thead th {
+            background: transparent;
+            color: #636e72;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            border-bottom: 2px solid #dfe6e9;
+        }
+        .table-luxury tbody tr {
+            transition: 0.2s;
+        }
+        .table-luxury tbody tr:hover {
+            background-color: #f1f2f6;
+            transform: scale(1.005);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark mb-5 animate__animated animate__fadeInDown">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="fa-solid fa-infinity me-2"></i> INFINITY BANK</a>
+        <span class="text-white-50 small">Система управления капиталом v2.0</span>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Верхние плашки со статистикой (Вылетают слева и справа) -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 animate__animated animate__fadeInLeft animate__delay-1s">
+            <div class="glass-card p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1">Активы банка</h6>
+                    <h2 class="fw-bold mb-0 text-dark">{{ total|money }} <small class="text-muted fs-5">₽</small></h2>
+                </div>
+                <div class="icon-box bg-light rounded-circle p-3">
+                    <i class="fa-solid fa-vault fa-2x text-secondary"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 animate__animated animate__fadeInRight animate__delay-1s">
+            <div class="glass-card p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1">Всего договоров</h6>
+                    <h2 class="fw-bold mb-0 text-dark">{{ deposits|length }}</h2>
+                </div>
+                <div class="icon-box bg-light rounded-circle p-3">
+                    <i class="fa-solid fa-file-signature fa-2x text-secondary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-5">
+
+        <!-- Левая колонка: Форма -->
+        <div class="col-lg-5 animate__animated animate__fadeInUp animate__delay-2s">
+            <div class="glass-card h-100">
+                <div class="p-4 bg-white border-bottom">
+                    <h5 class="mb-0 fw-bold"><i class="fa-solid fa-pen-nib me-2 text-primary"></i>Новый депозит</h5>
+                </div>
+                <div class="p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">КЛИЕНТ</label>
+                            <input type="text" name="client" class="form-control" placeholder="ФИО Вкладчика" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">СУММА ИНВЕСТИЦИЙ</label>
+                            <div class="input-group">
+                                <input type="number" name="amount" class="form-control" placeholder="0" min="10000" step="1000" required>
+                                <span class="input-group-text border-0 bg-transparent fw-bold">₽</span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label small text-muted fw-bold">ТАРИФ</label>
+                                <select name="type" class="form-select">
+                                    <option value="Стандарт">Стандарт (5.5%)</option>
+                                    <option value="Бизнес">Бизнес (8.0%)</option>
+                                    <option value="Премиум">Премиум (12.0%)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label small text-muted fw-bold">СРОК</label>
+                                <select name="term" class="form-select">
+                                    <option value="6">6 месяцев</option>
+                                    <option value="12">12 месяцев</option>
+                                    <option value="24">24 месяца</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-luxury w-100 mt-3 shadow-lg">
+                            Сформировать договор
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка: Визуализация договора -->
+        <div class="col-lg-7 animate__animated animate__fadeInUp animate__delay-3s">
+            {% if contract %}
+            <div class="glass-card p-4 h-100 bg-light position-relative">
+                 <div class="paper-sheet animate__animated animate__zoomIn">
+                     <div class="text-center mb-5">
+                         <h3 style="font-family: 'Times New Roman', serif; font-weight: bold;">ДОГОВОР № {{ contract.id }}</h3>
+                         <p class="text-muted small">г. Москва, {{ contract.end_date }}</p>
+                     </div>
+
+                     <div style="font-family: 'Times New Roman', serif; font-size: 1.1rem; line-height: 1.8;">
+                         <p>
+                             <strong>1. ПРЕДМЕТ ДОГОВОРА:</strong><br>
+                             Банк "Infinity" принимает от гр. <u>{{ contract.client }}</u> денежные средства в размере <strong>{{ contract.amount|money }} руб.</strong>
+                         </p>
+                         <p>
+                             <strong>2. УСЛОВИЯ:</strong><br>
+                             Срок вклада: {{ contract.term }} мес.<br>
+                             Процентная ставка: {{ contract.rate }}% годовых.<br>
+                             Дата возврата вклада: <strong>{{ contract.end_date }}</strong>.
+                         </p>
+                         <p>
+                             <strong>3. ПОДПИСИ СТОРОН:</strong>
+                         </p>
+                     </div>
+
+                     <div class="d-flex justify-content-between mt-5 pt-4">
+                         <div class="text-center">
+                             <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Signature_sample.svg/1200px-Signature_sample.svg.png" width="100" style="opacity: 0.5;">
+                             <div class="border-top border-dark mt-2 pt-1">Банк</div>
+                         </div>
+                         <div class="text-center align-self-end">
+                             <div class="border-top border-dark mt-2 pt-1" style="width: 150px;">Вкладчик</div>
+                         </div>
+                     </div>
+
+                     <!-- Печать (Красная круглая) -->
+                     <div style="position: absolute; bottom: 80px; left: 80px; width: 120px; height: 120px; border: 3px double red; border-radius: 50%; color: red; display: flex; align-items: center; justify-content: center; transform: rotate(-15deg); opacity: 0.7; font-weight: bold; font-size: 0.8rem; text-align: center;">
+                         INFINITY BANK<br>DOCUMENT<br>PASSED
+                     </div>
+                 </div>
+                 <div class="text-center mt-3">
+                     <button onclick="window.print()" class="btn btn-outline-dark btn-sm rounded-pill px-4"><i class="fa-solid fa-print me-2"></i>Печать</button>
+                 </div>
+            </div>
+            {% else %}
+            <!-- Заглушка, если договор не выбран -->
+            <div class="h-100 d-flex flex-column align-items-center justify-content-center text-muted opacity-50 border rounded-4 border-dashed p-5">
+                <i class="fa-solid fa-file-contract fa-5x mb-3"></i>
+                <h5>Здесь появится сформированный документ</h5>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Таблица аналитики -->
+    <div class="glass-card mt-5 p-4 mb-5 animate__animated animate__fadeInUp animate__delay-2s">
+        <h5 class="fw-bold mb-4 ps-2 border-start border-4 border-primary">История операций</h5>
+        <div class="table-responsive">
+            <table class="table table-hover table-luxury align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-3">ID</th>
+                        <th>Клиент</th>
+                        <th>Тип вклада</th>
+                        <th>Сумма</th>
+                        <th>Доходность</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in deposits %}
+                    <tr>
+                        <td class="ps-3 text-muted">#{{ row[0] }}</td>
+                        <td class="fw-bold">{{ row[1] }}</td>
+                        <td><span class="badge bg-dark bg-opacity-10 text-dark px-3 py-2 rounded-pill">{{ row[4] }}</span></td>
+                        <td>{{ row[2]|money }} ₽</td>
+                        <td class="text-success fw-bold">+{{ row[5]|money }} ₽</td>
+                        <td class="small text-muted">{{ row[6] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

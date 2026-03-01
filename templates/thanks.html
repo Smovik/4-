@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block content %}
+<canvas id="fireworksCanvas"></canvas>
+
+<div class="container text-center animate__animated animate__fadeIn position-relative" style="z-index: 10;">
+
+    <!-- БЛОК 1: ВСТУПЛЕНИЕ (ВИДЕН СРАЗУ) -->
+    <div id="intro-block" style="margin-top: 15vh;">
+        <h1 class="display-3 fw-bold text-white mb-4" style="font-family: 'Playfair Display'; text-shadow: 0 0 20px rgba(0,0,0,0.8);">
+            4 года пути...
+        </h1>
+        <p class="lead text-light opacity-75 mb-5 mx-auto" style="max-width: 700px; font-size: 1.3rem;">
+            Уважаемый Хаким Иномджонович! <br>Этот проект — результат знаний, которые Вы в нас вкладывали.
+            <br>Но у нас есть еще кое-что важное...
+        </p>
+
+        <!-- КНОПКА БУМ -->
+        <button onclick="boom()" class="boom-btn animate__animated animate__pulse animate__infinite">
+            <span class="text">НАЖАТЬ</span>
+        </button>
+    </div>
+
+    <!-- БЛОК 2: ФИНАЛ (СКРЫТ) -->
+    <div id="final-block" style="display: none; margin-top: 5vh;">
+        <div class="glass-panel p-5 d-inline-block shadow-lg border border-warning border-opacity-50 animate__animated animate__zoomInUp" style="background: rgba(0,0,0,0.8);">
+
+            <h2 class="text-warning fw-bold mb-4 text-uppercase" style="letter-spacing: 3px; text-shadow: 0 0 15px #d4af37;">
+                СПАСИБО ЗА ВСЁ!
+            </h2>
+
+            <div class="photo-frame mb-4 mx-auto">
+                <!-- СЮДА ВСТАВЛЯЕМ НОВОЕ ФОТО (final.png) -->
+                <img src="/static/final.png" class="img-fluid" alt="Финальное фото">
+            </div>
+
+            <p class="text-white fs-5 lh-base mx-auto" style="max-width: 800px;">
+                Хаким Иномджонович, спасибо за Ваш профессионализм, терпение и вклад в наше будущее!<br>
+                Вы не просто преподаватель — Вы наставник, который вдохновляет.
+            </p>
+
+            <div class="mt-4 text-muted small fst-italic">
+                (И отдельное спасибо за этот зачет! 😉)
+            </div>
+
+            <div class="mt-5">
+                <a href="/" class="btn btn-outline-light px-5 rounded-pill fw-bold">На главную</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    /* Канвас для салюта */
+    #fireworksCanvas {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none; z-index: 1;
+    }
+
+    /* Стиль Кнопки-Детонатора */
+    .boom-btn {
+        width: 180px; height: 180px; border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #ff4d4d, #990000);
+        border: 4px solid rgba(255,255,255,0.2);
+        box-shadow: 0 0 50px rgba(255, 0, 0, 0.6), inset 0 0 20px rgba(0,0,0,0.5);
+        color: white; font-weight: bold; font-size: 1.5rem; letter-spacing: 2px;
+        cursor: pointer; transition: 0.2s; position: relative; overflow: hidden;
+    }
+    .boom-btn:hover { transform: scale(1.05); box-shadow: 0 0 70px rgba(255, 0, 0, 0.8); }
+    .boom-btn:active { transform: scale(0.95); }
+
+    /* Рамка фото */
+    .photo-frame {
+        padding: 15px; background: white;
+        transform: rotate(-2deg);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        max-width: 500px;
+        transition: 0.5s;
+    }
+    .photo-frame:hover { transform: rotate(0deg) scale(1.02); z-index: 5; }
+    .photo-frame img { width: 100%; height: auto; border: 1px solid #ddd; }
+</style>
+
+<script>
+    function boom() {
+        // 1. Скрываем вступление, показываем финал
+        document.getElementById('intro-block').style.display = 'none';
+        document.getElementById('final-block').style.display = 'block';
+
+        // 2. Запускаем салют
+        startFireworks();
+    }
+
+    // --- СКРИПТ САЛЮТА ---
+    function startFireworks() {
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        function Particle(x, y, color) {
+            this.x = x; this.y = y; this.color = color;
+            this.velocity = { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.5) * 12 };
+            this.alpha = 1; this.friction = 0.95;
+        }
+
+        Particle.prototype.draw = function() {
+            ctx.globalAlpha = this.alpha;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 4, 0, Math.PI * 2, false);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+        }
+
+        Particle.prototype.update = function() {
+            this.velocity.x *= this.friction;
+            this.velocity.y *= this.friction;
+            this.x += this.velocity.x;
+            this.y += this.velocity.y + 0.1;
+            this.alpha -= 0.01;
+            this.draw();
+        }
+
+        function createFirework(x, y) {
+            const colors = ['#ff0040', '#ffeb3b', '#00ccff', '#00ff80', '#ffffff'];
+            for (let i = 0; i < 200; i++) {
+                particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]));
+            }
+        }
+
+        let timer = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, index) => {
+                if (p.alpha > 0) p.update();
+                else particles.splice(index, 1);
+            });
+
+            timer++;
+            // Частота залпов
+            if (timer % 20 === 0) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * (canvas.height / 1.5);
+                createFirework(x, y);
+            }
+        }
+
+        // Первый мощный залп
+        createFirework(canvas.width / 2, canvas.height / 2);
+        animate();
+    }
+</script>
+{% endblock %}

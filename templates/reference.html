@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+
+    <div class="text-center mb-5">
+        <h2 class="text-white text-uppercase fw-light" style="letter-spacing: 5px;">Центр управления</h2>
+        <p class="text-muted small">Администрирование данных и мониторинг рынка</p>
+    </div>
+
+    <!-- ВКЛАДКИ -->
+    <div class="d-flex justify-content-center mb-5">
+        <div class="bg-black bg-opacity-40 p-1 rounded-pill border border-secondary border-opacity-25 shadow-lg">
+            <ul class="nav nav-pills custom-pills" id="refTab" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#ref-clients"><i class="fa-solid fa-users me-2"></i>Клиенты</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#ref-ops"><i class="fa-solid fa-list-check me-2"></i>Операции</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#ref-rates"><i class="fa-solid fa-globe me-2"></i>Рынок</button></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="tab-content" id="refTabContent">
+
+        <!-- 1. КЛИЕНТЫ -->
+        <div class="tab-pane fade show active" id="ref-clients">
+            <div class="glass-panel p-0 overflow-hidden shadow-lg border border-secondary border-opacity-25">
+                <div class="p-4 bg-black bg-opacity-20 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                    <h5 class="text-white m-0 fw-light">База физических лиц</h5>
+                    <span class="badge bg-warning text-dark border border-warning">{{ clients|length }} записей</span>
+                </div>
+                <div class="table-responsive" style="max-height: 600px;">
+                    <table class="table table-dark table-hover mb-0 align-middle custom-table bg-transparent">
+                        <thead class="text-uppercase text-secondary small" style="background: rgba(0,0,0,0.3);">
+                            <tr>
+                                <th class="ps-4 py-3">ID</th>
+                                <th>ФИО Клиента</th>
+                                <th>Паспорт</th>
+                                <th class="text-end pe-4">Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in clients %}
+                            <tr class="journal-row">
+                                <td class="ps-4 text-muted">#{{ c.id }}</td>
+                                <td class="fw-bold text-white">{{ c.client }}</td>
+                                <td class="text-info small opacity-75"><i class="fa-regular fa-id-card me-2"></i>{{ c.passport }}</td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-icon btn-outline-secondary rounded-circle border-opacity-25" onclick="editClient('{{ c.id }}', '{{ c.client }}', '{{ c.passport }}')" title="Редактировать">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. ОПЕРАЦИИ -->
+        <div class="tab-pane fade" id="ref-ops">
+            <div class="glass-panel p-0 overflow-hidden shadow-lg border border-secondary border-opacity-25">
+                <div class="p-4 bg-black bg-opacity-20 border-bottom border-secondary border-opacity-25">
+                    <h5 class="text-white m-0 fw-light">Журнал транзакций</h5>
+                </div>
+                <div class="table-responsive" style="max-height: 600px;">
+                    <table class="table table-dark table-hover mb-0 align-middle custom-table bg-transparent">
+                        <thead class="text-uppercase text-secondary small" style="background: rgba(0,0,0,0.3);">
+                            <tr>
+                                <th class="ps-4 py-3">ID</th>
+                                <th>Дата</th>
+                                <th>Вкладчик</th>
+                                <th>Сумма</th>
+                                <th>Тариф</th>
+                                <th class="text-end pe-4">Коррекция</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in deposits %}
+                            <tr class="journal-row">
+                                <td class="ps-4 text-muted">#{{ d.id }}</td>
+                                <td class="text-secondary small opacity-75">{{ d.date_created }}</td>
+                                <td class="text-white">{{ d.client }}</td>
+                                <td class="fw-bold text-warning">{{ d.amount|money }} ₽</td>
+                                <td><span class="badge bg-secondary bg-opacity-10 border border-secondary border-opacity-25 text-light">{{ d.type }}</span></td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-icon btn-outline-warning rounded-circle border-opacity-25" onclick="editOperation('{{ d.id }}', '{{ d.amount }}', '{{ d.type }}')" title="Изменить условия">
+                                        <i class="fa-solid fa-sliders"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. КУРСЫ ВАЛЮТ -->
+        <div class="tab-pane fade" id="ref-rates">
+            <div class="glass-panel p-5 text-center shadow-lg border border-warning border-opacity-10">
+                <div class="mb-5">
+                    <h3 class="text-white mb-2">Мировые рынки</h3>
+                    <p class="text-muted small">Данные обновлены: {% if rates.USD > 0 %}<span class="text-success">Online</span>{% else %}<span class="text-danger">Offline</span>{% endif %}</p>
+                </div>
+
+                <div class="row justify-content-center g-4">
+                    <div class="col-md-3">
+                        <div class="currency-card border-warning border-opacity-25 bg-black bg-opacity-20">
+                            <div class="text-muted small text-uppercase mb-2">USD / RUB</div>
+                            <div class="display-4 text-warning fw-bold">{{ rates.USD|round(2) }}</div>
+                            <div class="text-success small mt-2 opacity-75"><i class="fa-solid fa-arrow-trend-up"></i> ЦБ РФ</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="currency-card border-primary border-opacity-25 bg-black bg-opacity-20">
+                            <div class="text-muted small text-uppercase mb-2">EUR / RUB</div>
+                            <div class="display-4 text-primary fw-bold">{{ rates.EUR|round(2) }}</div>
+                            <div class="text-success small mt-2 opacity-75"><i class="fa-solid fa-arrow-trend-up"></i> ЦБ РФ</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="currency-card border-success border-opacity-25 bg-black bg-opacity-20">
+                            <div class="text-muted small text-uppercase mb-2">CNY / RUB</div>
+                            <div class="display-4 text-success fw-bold">{{ rates.CNY|round(2) }}</div>
+                            <div class="text-success small mt-2 opacity-75"><i class="fa-solid fa-arrow-trend-up"></i> ЦБ РФ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- МОДАЛКИ (Темные) -->
+<div class="modal fade" id="editClientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-black border border-secondary shadow-lg">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title text-white">Редактирование клиента</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <input type="hidden" name="action" value="edit_client">
+                <input type="hidden" name="client_id" id="edit-id">
+                <div class="modal-body">
+                    <label class="text-muted small mb-1">ФИО</label>
+                    <input type="text" name="client_name" id="edit-name" class="form-control bg-dark text-white mb-3 border-secondary border-opacity-50">
+                    <label class="text-muted small mb-1">Паспорт</label>
+                    <input type="text" name="client_pass" id="edit-pass" class="form-control bg-dark text-white border-secondary border-opacity-50">
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="submit" class="btn btn-light w-100">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editOpModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-black border border-warning shadow-lg">
+            <div class="modal-header border-warning border-opacity-25">
+                <h5 class="modal-title text-white">Изменение условий</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <input type="hidden" name="action" value="edit_operation">
+                <input type="hidden" name="op_id" id="op-id">
+                <div class="modal-body">
+                    <label class="text-muted small mb-1">Сумма (₽)</label>
+                    <input type="number" name="op_amount" id="op-amount" class="form-control bg-dark text-white mb-3 border-secondary border-opacity-50 fs-5 fw-bold">
+                    <label class="text-muted small mb-1">Тариф</label>
+                    <select name="op_type" id="op-type" class="form-select bg-dark text-white border-secondary border-opacity-50">
+                        <option value="Классический">Классический</option>
+                        <option value="Ежемесячный">Ежемесячный</option>
+                        <option value="Капитализация">Капитализация</option>
+                    </select>
+                </div>
+                <div class="modal-footer border-warning border-opacity-25">
+                    <button type="submit" class="btn btn-warning w-100 text-dark fw-bold">Применить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editClient(id, name, pass) { document.getElementById('edit-id').value = id; document.getElementById('edit-name').value = name; document.getElementById('edit-pass').value = pass; new bootstrap.Modal(document.getElementById('editClientModal')).show(); }
+    function editOperation(id, amount, type) { document.getElementById('op-id').value = id; document.getElementById('op-amount').value = amount; document.getElementById('op-type').value = type; new bootstrap.Modal(document.getElementById('editOpModal')).show(); }
+</script>
+
+<style>
+    /* Стили вкладок */
+    .custom-pills .nav-link { color: #aaa; border-radius: 50px; padding: 10px 25px; transition: 0.3s; margin: 0 2px; }
+    .custom-pills .nav-link:hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .custom-pills .nav-link.active { background: #d4af37; color: #000; font-weight: bold; box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+
+    /* Таблица */
+    .custom-table th { font-weight: 600; letter-spacing: 1px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .custom-table td { border-bottom: 1px solid rgba(255,255,255,0.03); padding-top: 15px; padding-bottom: 15px; transition: 0.2s; }
+    .journal-row:hover td { background: rgba(212, 175, 55, 0.05); color: #fff; cursor: default; }
+
+    /* Кнопки иконок */
+    .btn-icon { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; transition: 0.3s; }
+    .btn-icon:hover { transform: scale(1.1); background: rgba(255,255,255,0.1); color: #fff; border-color: #fff; }
+
+    /* Карточки валют */
+    .currency-card { padding: 30px; border-width: 1px; border-style: solid; border-radius: 15px; transition: 0.3s; }
+    .currency-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.05); }
+</style>
+{% endblock %}

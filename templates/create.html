@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- РЕЖИМ 1: ИНТЕРАКТИВНЫЙ КАЛЬКУЛЯТОР -->
+{% if not contract %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-lg-11">
+
+        <!-- ПАСХАЛКА -->
+        <div id="easter-toast" class="toast-custom">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fa-solid fa-graduation-cap text-warning fs-3"></i>
+                <div>
+                    <h6 class="mb-0 text-white">Хаким Иномович!</h6>
+                    <small class="text-white-50">Вы лучший преподаватель! Зачтите, пожалуйста! 🤝</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel p-5 shadow-lg position-relative" style="border: 1px solid rgba(255,255,255,0.1);">
+
+            <!-- КНОПКА-ПАСХАЛКА -->
+            <div onclick="showEasterEgg()"
+                 class="position-absolute top-0 end-0 m-4 p-2 d-flex align-items-center justify-content-center animate__animated animate__pulse animate__infinite"
+                 style="width: 50px; height: 50px; cursor: pointer; z-index: 100; border-radius: 50%; background: rgba(255,255,255,0.05); transition: 0.3s;"
+                 onmouseover="this.style.background='rgba(212, 175, 55, 0.2)'; this.querySelector('i').style.color='#d4af37'"
+                 onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.querySelector('i').style.color='#666'">
+                <i class="fa-solid fa-graduation-cap text-secondary fs-4" style="transition: 0.3s;"></i>
+            </div>
+
+            <h2 class="fw-bold text-white mb-5" style="letter-spacing: 1px;">Рассчитайте ваш доход</h2>
+
+            <form method="POST" id="depositForm">
+                <div class="row g-5">
+                    <!-- ЛЕВАЯ ЧАСТЬ -->
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="fw-bold small text-uppercase text-warning mb-2">Сумма вклада</label>
+                            <div class="input-group mb-2">
+                                <input type="number" name="amount" id="amountInput" class="form-control form-control-lg bg-black bg-opacity-50 text-white border-secondary" value="500000" oninput="syncRange('amount')" style="font-size: 1.8rem; height: 70px; font-family: 'Montserrat', sans-serif;">
+                                <span class="input-group-text bg-black bg-opacity-50 text-secondary border-secondary fs-4">₽</span>
+                            </div>
+                            <input type="range" class="form-range custom-range-gold" id="amountRange" min="50000" max="10000000" step="10000" value="500000" oninput="syncInput('amount')">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="fw-bold small text-uppercase text-warning mb-2">Срок размещения</label>
+                            <div class="mb-2">
+                                <input type="text" id="termInput" class="form-control form-control-lg bg-black bg-opacity-50 text-white border-secondary" value="12 мес" readonly style="font-size: 1.8rem; height: 70px;">
+                            </div>
+                            <input type="range" class="form-range custom-range-gold" name="term" id="termRange" min="3" max="36" step="1" value="12" oninput="updateCalc()">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="fw-bold small text-uppercase text-warning mb-2">Начисление процентов</label>
+                            <select name="type" class="form-select form-select-lg bg-black bg-opacity-50 text-white border-secondary" onchange="updateCalc()" id="typeSelect" style="height: 70px;">
+                                <option value="Классический">В конце срока</option>
+                                <option value="Ежемесячный">Ежемесячные выплаты</option>
+                                <option value="Капитализация">Капитализация (Оставлять)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ПРАВАЯ ЧАСТЬ -->
+                    <div class="col-md-6 border-start border-secondary border-opacity-25 ps-md-5 d-flex flex-column justify-content-center">
+                        <div class="mb-5">
+                            <div class="text-secondary small text-uppercase fw-bold mb-1">Сумма в конце срока</div>
+                            <div class="display-4 fw-bold text-white"><span id="totalDisplay">0</span> ₽</div>
+                        </div>
+
+                        <div class="row g-3 mb-5">
+                            <div class="col-6">
+                                <div class="text-secondary small text-uppercase fw-bold mb-1">Доходность</div>
+                                <div class="fs-2 fw-bold text-success">+<span id="profitDisplay">0</span> ₽</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-secondary small text-uppercase fw-bold mb-1">Ставка</div>
+                                <div class="fs-2 fw-bold text-info"><span id="rateDisplay">0</span>%</div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-warning w-100 py-3 fw-bold fs-5 shadow-sm mb-4" style="background: #ffde33; color: #000; border: none; border-radius: 12px;" onclick="toggleTable()">
+                            <i class="fa-solid fa-list-check me-2"></i> Показать график выплат
+                        </button>
+
+                        <div id="tableContainer" style="display: none; max-height: 250px; overflow-y: auto;" class="mt-2 border border-secondary border-opacity-25 rounded p-2 bg-black bg-opacity-20 animate__animated animate__fadeIn">
+                            <table class="table table-dark table-sm table-hover small mb-0">
+                                <thead id="paymentHead"></thead>
+                                <tbody id="paymentBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ДАННЫЕ КЛИЕНТА (ОБЪЕДИНЕННЫЙ ПАСПОРТ) -->
+                <div class="mt-5 pt-4 border-top border-secondary border-opacity-25">
+                    <div class="row g-4 align-items-end">
+                        <div class="col-md-5">
+                            <label class="text-secondary small text-uppercase fw-bold mb-2">ФИО Вкладчика</label>
+                            <input type="text" name="client" class="form-control form-control-lg bg-black bg-opacity-50 text-white border-secondary" placeholder="Иванов Иван Иванович" required style="height: 60px;">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="text-warning small text-uppercase fw-bold mb-2">Паспортные данные (РФ)</label>
+                            <div class="d-flex gap-2">
+                                <div style="flex: 1;">
+                                    <small class="text-secondary d-block mb-1" style="font-size: 0.65rem;">СЕРИЯ</small>
+                                    <input type="text" name="pass_series" class="form-control bg-black bg-opacity-50 text-white border-secondary text-center fw-bold" placeholder="0000" maxlength="4" required style="height: 50px;">
+                                </div>
+                                <div style="flex: 2;">
+                                    <small class="text-secondary d-block mb-1" style="font-size: 0.65rem;">НОМЕР</small>
+                                    <input type="text" name="pass_num" class="form-control bg-black bg-opacity-50 text-white border-secondary text-center fw-bold" placeholder="000000" maxlength="6" required style="height: 50px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-light w-100 py-3 fw-bold text-uppercase fs-6" style="height: 60px; border-radius: 12px; letter-spacing: 1px;">Оформить договор</button>
+                        </div>
+                    </div>
+                    <!-- Скрытое поле для склейки данных паспорта -->
+                    <input type="hidden" name="passport" id="fullPassport">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+<!-- РЕЖИМ 2: ОФИЦИАЛЬНЫЙ ДОГОВОР -->
+{% if contract %}
+<div class="row justify-content-center animate__animated animate__fadeInUp">
+    <div class="col-lg-10">
+        <div class="paper-sheet">
+
+            <div class="d-flex justify-content-between mb-5 small text-muted">
+                <div>г. Санкт-Петербург</div>
+                <div>{{ contract.date }} г.</div>
+            </div>
+
+            <div class="text-center mb-5">
+                <h4 class="fw-bold text-uppercase">Договор банковского вклада</h4>
+                <p>№ {{ contract.id }}-ФЛ / {{ contract.date.split('.')[2] }}</p>
+            </div>
+
+            <div class="doc-text">
+                ПАО <strong>«Комков Банк»</strong>, в лице управляющего филиалом, действующего на основании Устава, именуемый в дальнейшем <strong>Банк</strong> с одной стороны, и
+                <br><br>
+                Гражданин РФ <u><strong>{{ contract.client }}</strong></u>, именуемый в дальнейшем <strong>Вкладчик</strong>,
+                <br>
+                заключили настоящий договор о нижеследующем:
+            </div>
+
+            <h5 class="fw-bold mt-4 mb-2">1. Предмет договора</h5>
+            <div class="doc-text">
+                1.1. В соответствии с настоящим договором Банк принимает денежную сумму Вкладчика, обязуясь обеспечить ее сохранность и возвратить ее <u>{{ contract.end_date }}</u> или досрочно по первому требованию Вкладчика с начислением процентов.
+                <br>
+                1.2. Вкладчик вносит денежную сумму в размере: <strong>{{ contract.amount|money }} ({{ contract.amount_text }}) рублей.</strong>
+                <br>
+                1.3. Проценты, начисленные на сумму вклада, выплачиваются в порядке: <u>{{ contract.type }}</u>.
+                <br>
+                1.4. Процентная ставка по вкладу составляет <strong>{{ contract.rate }}% годовых</strong>.
+            </div>
+
+            <h5 class="fw-bold mt-4 mb-2">2. Права и обязанности сторон</h5>
+            <div class="doc-text">
+                <strong>Банк обязуется:</strong>
+                <ul>
+                    <li>Начислять и выплачивать Вкладчику проценты в соответствии с условиями договора.</li>
+                    <li>Ознакомить Вкладчика с порядком страхования вклада (Система Страхования Вкладов).</li>
+                    <li>Выдать документы, удостоверяющие факт внесения средств.</li>
+                    <li>Сохранять банковскую тайну об операциях Вкладчика.</li>
+                </ul>
+
+                <strong>Вкладчик обязуется:</strong>
+                <ul>
+                    <li>Внести денежную сумму в размере, указанном в п. 1.2.</li>
+                    <li>Своевременно уведомлять Банк об изменении персональных данных.</li>
+                </ul>
+            </div>
+
+            <h5 class="fw-bold mt-4 mb-2">3. Ответственность сторон</h5>
+            <div class="doc-text">
+                При неисполнении или ненадлежащем исполнении обязательств, Стороны несут ответственность в соответствии с законодательством Российской Федерации.
+                Вклад застрахован в порядке, размерах и на условиях, установленных Федеральным законом № 177-ФЗ.
+            </div>
+
+            <h5 class="fw-bold mt-4 mb-2">4. Срок действия договора</h5>
+            <div class="doc-text">
+                Договор вступает в силу с момента внесения денежных средств и действует до {{ contract.end_date }}.
+            </div>
+
+            <!-- РЕКВИЗИТЫ -->
+            <div class="row mt-5 pt-4 border-top border-dark border-opacity-25">
+                <div class="col-6 border-end border-dark border-opacity-25 pe-4">
+                    <div class="fw-bold mb-3">БАНК:</div>
+                    <div class="small mb-1">ПАО "Комков Банк"</div>
+                    <div class="small mb-4">БИК 044030653</div>
+                    <div style="border-bottom: 1px solid black; width: 100%;"></div>
+                    <div class="small text-muted mt-1">М.П.</div>
+                </div>
+                <div class="col-6 ps-4">
+                    <div class="fw-bold mb-3">ВКЛАДЧИК:</div>
+                    <div class="small mb-1">{{ contract.client }}</div>
+                    <div class="small mb-4">Паспорт РФ: <strong>{{ contract.passport }}</strong></div>
+                    <div style="border-bottom: 1px solid black; width: 100%;"></div>
+                    <div class="small text-muted mt-1">Подпись</div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5 no-print">
+                <button onclick="window.print()" class="btn btn-dark px-5 py-2 fw-bold me-2"><i class="fa-solid fa-file-contract me-2"></i>Печать Договора</button>
+                <a href="/order/{{ contract.id }}" target="_blank" class="btn btn-outline-dark px-4 py-2 fw-bold me-2"><i class="fa-solid fa-receipt me-2"></i>Печать Ордера (ПКО)</a>
+                <a href="/create" class="btn btn-outline-secondary px-4 py-2">Новый расчет</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    // Склейка паспорта при отправке формы
+    document.getElementById('depositForm')?.addEventListener('submit', function() {
+        const s = document.getElementsByName('pass_series')[0].value;
+        const n = document.getElementsByName('pass_num')[0].value;
+        document.getElementById('fullPassport').value = s + " " + n;
+    });
+
+    function showEasterEgg() { const t = document.getElementById('easter-toast'); t.style.right = '30px'; setTimeout(() => { t.style.right = '-450px'; }, 5000); }
+    function syncRange(id) { document.getElementById(id + 'Range').value = document.getElementById(id + 'Input').value; updateCalc(); }
+    function syncInput(id) { document.getElementById(id + 'Input').value = document.getElementById(id + 'Range').value; updateCalc(); }
+    function toggleTable() { const div = document.getElementById('tableContainer'); div.style.display = (div.style.display === 'none') ? 'block' : 'none'; }
+
+    // Конфиг ставок (будет обновлен через API)
+    let currentRates = { "Классический": 16.0, "Ежемесячный": 13.0, "Капитализация": 14.5 };
+
+    window.addEventListener('load', function() {
+        fetch('/api/get_config').then(r => r.json()).then(d => { if(d && d.rates) currentRates = d.rates; updateCalc(); }).catch(e => console.log(e));
+        updateCalc();
+    });
+
+    function updateCalc() {
+        let amount = parseInt(document.getElementById('amountRange').value);
+        let term = parseInt(document.getElementById('termRange').value);
+        let type = document.getElementById('typeSelect').value;
+        document.getElementById('termInput').value = term + " мес";
+
+        let rate = currentRates[type] || 10.0;
+        if (amount > 1000000) rate += 1.0;
+        if (term >= 12) rate += 1.5;
+
+        let profit = 0, total = 0;
+        if (type === "Капитализация") {
+            total = amount * Math.pow((1 + (rate / 100) / 12), term);
+            profit = total - amount;
+        } else {
+            profit = (amount * rate * term) / 1200;
+            total = amount + profit;
+        }
+
+        document.getElementById('rateDisplay').innerText = rate.toFixed(1);
+        document.getElementById('profitDisplay').innerText = Math.round(profit).toLocaleString();
+        document.getElementById('totalDisplay').innerText = Math.round(total).toLocaleString();
+
+        let tbody = document.getElementById('paymentBody'); tbody.innerHTML = '';
+        let currentDate = new Date(), currentBalance = amount, monthlyRate = rate / 1200;
+
+        if (type === "Классический") {
+            currentDate.setMonth(currentDate.getMonth() + term);
+            tbody.innerHTML = `<tr><td>${currentDate.toLocaleString('ru', {month:'long', year:'numeric'})}</td><td class="text-success text-end">+${Math.round(profit).toLocaleString()} ₽</td><td class="text-end fw-bold">${Math.round(total).toLocaleString()} ₽</td></tr>`;
+        } else if (type === "Ежемесячный") {
+            let mProfit = (amount * rate) / 1200;
+            for (let i = 1; i <= term; i++) {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                tbody.innerHTML += `<tr><td>${currentDate.toLocaleString('ru', {month:'long', year:'numeric'})}</td><td class="text-success text-end">+${Math.round(mProfit).toLocaleString()} ₽</td></tr>`;
+            }
+        } else {
+            for (let i = 1; i <= term; i++) {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                let interest = currentBalance * monthlyRate;
+                currentBalance += interest;
+                tbody.innerHTML += `<tr><td>${currentDate.toLocaleString('ru', {month:'long', year:'numeric'})}</td><td class="text-success text-end">+${Math.round(interest).toLocaleString()} ₽</td><td class="text-end">${Math.round(currentBalance).toLocaleString()} ₽</td></tr>`;
+            }
+        }
+    }
+</script>
+
+<style>
+    .custom-range-gold { height: 8px; } .custom-range-gold::-webkit-slider-thumb { background: #d4af37; border: 2px solid #fff; width: 22px; height: 22px; cursor: pointer; border-radius: 50%; }
+    .paper-sheet { background: white; color: black; padding: 60px 80px; font-family: 'Times New Roman', serif; font-size: 15px; line-height: 1.5; box-shadow: 0 10px 50px rgba(0,0,0,0.5); }
+    .doc-text { text-align: justify; margin-bottom: 15px; }
+    .toast-custom { position: fixed; top: 100px; right: -450px; background: rgba(0, 0, 0, 0.95); border-left: 5px solid #d4af37; padding: 20px; border-radius: 10px; z-index: 9999; transition: right 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); box-shadow: 0 10px 30px rgba(0,0,0,0.8); min-width: 320px; }
+    @media print { .no-print, .navbar-custom, footer, .toast-custom, .ticker-wrap { display: none !important; } body { background: white; animation: none; } .paper-sheet { box-shadow: none; padding: 0; } .col-lg-10 { width: 100%; flex: 0 0 100%; max-width: 100%; } }
+</style>
+{% endblock %}

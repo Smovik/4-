@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+
+    <div class="text-center mb-5">
+        <h2 class="text-white text-uppercase fw-light" style="letter-spacing: 5px;">Премиальные продукты</h2>
+        <p class="text-muted">Инструменты для приумножения вашего капитала</p>
+    </div>
+
+    <!-- КАРТОЧКИ (СТИЛЬ ПЛАСТИКОВЫХ КАРТ) -->
+    <div class="row g-4 mb-5">
+        <!-- Классический -->
+        <div class="col-lg-4">
+            <div class="bank-card card-classic selectable-card" onclick="selectProduct('classic')" id="card-classic">
+                <div class="card-content">
+                    <div class="d-flex justify-content-between mb-4">
+                        <i class="fa-solid fa-gem fs-2"></i>
+                        <span class="badge bg-dark bg-opacity-50 border border-white border-opacity-25">ХИТ</span>
+                    </div>
+                    <h4 class="mb-0">Классический</h4>
+                    <small class="opacity-75">Максимальная ставка</small>
+                    <div class="mt-4 fs-2 fw-bold">16.0%</div>
+                </div>
+            </div>
+        </div>
+        <!-- Капитализация -->
+        <div class="col-lg-4">
+            <div class="bank-card card-cap selectable-card" onclick="selectProduct('cap')" id="card-cap">
+                <div class="card-content">
+                    <div class="d-flex justify-content-between mb-4">
+                        <i class="fa-solid fa-chart-line fs-2"></i>
+                        <span class="badge bg-dark bg-opacity-50 border border-white border-opacity-25">ВЫБОР</span>
+                    </div>
+                    <h4 class="mb-0">С капитализацией</h4>
+                    <small class="opacity-75">Сложный процент</small>
+                    <div class="mt-4 fs-2 fw-bold">14.5%</div>
+                </div>
+            </div>
+        </div>
+        <!-- Ежемесячный -->
+        <div class="col-lg-4">
+            <div class="bank-card card-monthly selectable-card" onclick="selectProduct('monthly')" id="card-monthly">
+                <div class="card-content">
+                    <div class="d-flex justify-content-between mb-4">
+                        <i class="fa-solid fa-wallet fs-2"></i>
+                        <span class="badge bg-dark bg-opacity-50 border border-white border-opacity-25">RENT</span>
+                    </div>
+                    <h4 class="mb-0">Ежемесячный</h4>
+                    <small class="opacity-75">Доход на карту</small>
+                    <div class="mt-4 fs-2 fw-bold">13.0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ДЕТАЛИЗАЦИЯ (ВЫЕЗЖАЮЩАЯ) -->
+    <div id="details-panel" class="glass-panel p-5 animate__animated" style="display: none; border-top: 3px solid #d4af37;">
+        <div class="row">
+            <div class="col-lg-8">
+                <h3 id="det-title" class="text-white mb-3 fw-bold">---</h3>
+                <p id="det-desc" class="text-muted lh-lg mb-4" style="font-size: 1.1rem;">---</p>
+
+                <!-- Таблица сравнения -->
+                <div class="table-responsive mb-4">
+                    <table class="table table-dark table-sm table-borderless small bg-transparent">
+                        <tbody>
+                            <tr>
+                                <td class="text-secondary w-25">Валюта</td>
+                                <td class="text-white">Российский рубль (RUB)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary">Срок</td>
+                                <td class="text-white">от 3 до 36 месяцев</td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary">Пополнение</td>
+                                <td class="text-white" id="det-add">Нет</td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary">Снятие</td>
+                                <td class="text-white" id="det-sub">Нет</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-lg-4 d-flex flex-column justify-content-center ps-lg-5 border-start border-secondary border-opacity-25">
+                <div class="text-center mb-4">
+                    <div class="text-uppercase text-muted small mb-1">Эффективная ставка</div>
+                    <div id="det-rate" class="display-4 text-warning fw-bold">---</div>
+                </div>
+                <a href="/create" class="btn btn-light w-100 py-3 fw-bold mb-3">ОФОРМИТЬ ВКЛАД</a>
+                <a id="analytics-link" href="#" class="btn btn-outline-secondary w-100 py-2 small">СМОТРЕТЬ СТАТИСТИКУ</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    /* Стиль банковских карт */
+    .bank-card {
+        height: 220px; border-radius: 20px; position: relative; overflow: hidden;
+        transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.27);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .bank-card:hover { transform: translateY(-15px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.5); z-index: 10; }
+    .bank-card.active { border: 2px solid #fff; box-shadow: 0 0 30px rgba(255,255,255,0.2); }
+
+    .card-content { position: relative; z-index: 2; padding: 30px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; color: white; }
+
+    /* Фоны карт */
+    .card-classic { background: linear-gradient(135deg, #b88a00, #fceeb5, #b88a00); color: black !important; }
+    .card-classic .card-content { color: #3e2b00; }
+    .card-classic i { color: #3e2b00 !important; }
+
+    .card-cap { background: linear-gradient(135deg, #004e92, #000428); }
+    .card-monthly { background: linear-gradient(135deg, #11998e, #38ef7d); }
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const dataMap = {
+        classic: {
+            title: "Вклад «Классический»",
+            desc: "Флагманский продукт банка. Обеспечивает наивысшую доходность за счет фиксации средств на счете без права движения. Идеален для крупных сумм.",
+            rate: "16.0%", add: "Нет", sub: "Нет", tabId: "1"
+        },
+        cap: {
+            title: "Вклад «С капитализацией»",
+            desc: "Выбор стратегов. Проценты не сгорают, а работают на вас, увеличивая тело вклада ежемесячно. Подходит для накопления на крупные цели.",
+            rate: "14.5%", add: "Да (первые 30 дней)", sub: "Нет", tabId: "2"
+        },
+        monthly: {
+            title: "Вклад «Ежемесячный»",
+            desc: "Финансовый комфорт. Получайте зарплату от банка каждый месяц. Проценты приходят на карту и доступны для трат сразу же.",
+            rate: "13.0%", add: "Да", sub: "Проценты", tabId: "4"
+        }
+    };
+
+    function selectProduct(id) {
+        document.querySelectorAll('.selectable-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('card-' + id).classList.add('active');
+
+        const panel = document.getElementById('details-panel');
+        panel.style.display = 'block';
+        panel.classList.remove('animate__fadeInUp');
+        void panel.offsetWidth;
+        panel.classList.add('animate__fadeInUp');
+
+        const p = dataMap[id];
+        document.getElementById('det-title').innerText = p.title;
+        document.getElementById('det-desc').innerText = p.desc;
+        document.getElementById('det-rate').innerText = p.rate;
+        document.getElementById('det-add').innerText = p.add;
+        document.getElementById('det-sub').innerText = p.sub;
+
+        document.getElementById('analytics-link').href = "/analytics?tab=" + p.tabId;
+    }
+</script>
+{% endblock %}

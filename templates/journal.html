@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <h2 class="text-white text-uppercase fw-light m-0" style="letter-spacing: 5px;">Реестр операций</h2>
+            <p class="text-muted small mt-2 mb-0">Архив договоров и кассовых документов</p>
+        </div>
+        <div class="text-end">
+            <div class="glass-panel px-4 py-2 d-inline-block">
+                <span class="text-secondary small text-uppercase">Записей:</span>
+                <span class="text-warning fw-bold fs-5 ms-2">{{ deposits|length }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel overflow-hidden shadow-lg" style="border: 1px solid rgba(212, 175, 55, 0.15);">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 custom-journal-table">
+                <thead>
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Дата</th>
+                        <th>Вкладчик / Паспорт</th> <!-- Изменили заголовок -->
+                        <th>Продукт</th>
+                        <th class="text-end">Сумма</th>
+                        <th class="text-center">Ставка</th>
+                        <th class="text-end pe-4">Документы</th> <!-- Изменили заголовок -->
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in deposits %}
+                    <tr class="journal-row">
+                        <td class="ps-4 text-muted small">#{{ row.id }}</td>
+                        <td class="text-nowrap text-secondary">{{ row.date_created }}</td>
+                        <td>
+                            <div class="fw-bold text-white">{{ row.client }}</div>
+                            <!-- ВЫВОД ПАСПОРТА -->
+                            <div class="text-muted small" style="font-size: 0.75rem;">
+                                <i class="fa-regular fa-id-card me-1"></i> {{ row.passport }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if row.type == 'Классический' %} <span class="badge badge-glass-warning">Классический</span>
+                            {% elif row.type == 'Капитализация' %} <span class="badge badge-glass-info">Капитализация</span>
+                            {% else %} <span class="badge badge-glass-success">Ежемесячный</span> {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <span class="fw-bold text-white">{{ row.amount|money }}</span> <span class="text-secondary small">₽</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="rate-circle mx-auto">{{ row.rate }}%</div>
+                        </td>
+                        <td class="text-end pe-4">
+                            <!-- ДВЕ КНОПКИ -->
+                            <div class="btn-group">
+                                <a href="/document/{{ row.id }}" target="_blank" class="btn btn-sm btn-outline-light" title="Договор">
+                                    <i class="fa-solid fa-file-contract"></i>
+                                </a>
+                                <a href="/order/{{ row.id }}" target="_blank" class="btn btn-sm btn-outline-warning" title="Кассовый ордер">
+                                    <i class="fa-solid fa-receipt"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-journal-table { --bs-table-bg: transparent; --bs-table-hover-bg: rgba(212, 175, 55, 0.05); }
+    .custom-journal-table th { background: rgba(0,0,0,0.2); padding: 15px 10px; color: #888; text-transform: uppercase; font-size: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .custom-journal-table td { padding: 15px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+
+    .badge-glass-warning { background: rgba(212, 175, 55, 0.1); color: #d4af37; border: 1px solid rgba(212, 175, 55, 0.3); }
+    .badge-glass-info { background: rgba(0, 210, 255, 0.1); color: #00d2ff; border: 1px solid rgba(0, 210, 255, 0.3); }
+    .badge-glass-success { background: rgba(40, 167, 69, 0.1); color: #28a745; border: 1px solid rgba(40, 167, 69, 0.3); }
+
+    .rate-circle { width: 40px; height: 40px; line-height: 38px; border-radius: 50%; border: 1px solid #555; color: #aaa; font-size: 0.75rem; background: rgba(0,0,0,0.3); }
+</style>
+{% endblock %}

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ПКО № {{ order.id }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #444; display: flex; justify-content: center; padding: 40px; }
+        .order-sheet {
+            background: white; color: black; padding: 20px; width: 297mm; min-height: 210mm; /* А4 ландшафт */
+            font-family: 'Times New Roman', serif; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+        }
+        .main-part { width: 70%; padding-right: 20px; border-right: 2px dashed black; }
+        .receipt-part { width: 30%; padding-left: 20px; }
+        .box { border: 1px solid black; padding: 5px; text-align: center; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .order-sheet { box-shadow: none; width: 100%; height: 100%; margin: 0; }
+            .no-print { display: none; }
+            @page { size: landscape; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="order-sheet">
+
+    <!-- ЛЕВАЯ ЧАСТЬ (ОРДЕР) -->
+    <div class="main-part">
+        <div class="d-flex justify-content-between mb-2">
+            <div><strong>ПАО "Комков Банк"</strong><br>ИНН 7707083893</div>
+            <div class="text-end">Унифицированная форма № КО-1<br>Утверждена постановлением Госкомстата России</div>
+        </div>
+
+        <h4 class="text-center fw-bold mt-4">ПРИХОДНЫЙ КАССОВЫЙ ОРДЕР № {{ order.id }}</h4>
+        <div class="text-center mb-3">от «{{ order.date }}»</div>
+
+        <table class="table table-bordered border-dark text-center table-sm align-middle mb-3">
+            <thead>
+                <tr><th rowspan="2">Дебет</th><th colspan="4">Кредит</th><th rowspan="2">Сумма, руб. коп.</th><th rowspan="2">Код целевого назначения</th></tr>
+                <tr><th>счет, субсчет</th><th>код аналит. учета</th><th>сумма</th><th>код</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>50</td>
+                    <td>62</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td class="fw-bold fs-6">{{ order.amount|money }}</td>
+                    <td>—</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="mb-2"><strong>Принято от:</strong> <u>{{ order.client }}</u></div>
+
+        <!-- ДОБАВЛЕНА СТРОКА С ПАСПОРТОМ -->
+        <div class="mb-2"><strong>Документ:</strong> <u>Паспорт РФ {{ order.passport }}</u></div>
+
+        <div class="mb-2"><strong>Основание:</strong> <u>Открытие вклада по договору № {{ order.id }}-ФЛ</u></div>
+        <div class="mb-2"><strong>Сумма:</strong> <u>{{ order.amount_text }} рублей 00 копеек</u></div>
+        <div class="mb-4"><strong>В том числе:</strong> <u>Без налога (НДС)</u></div>
+        <div class="mb-4"><strong>Приложение:</strong> <u>—</u></div>
+
+        <div class="row mt-5">
+            <div class="col-6">Главный бухгалтер _______________ (Аминов Х.И.)</div>
+            <div class="col-6 text-end">Кассир _______________ (Комков Я.В.)</div>
+        </div>
+    </div>
+
+    <!-- ПРАВАЯ ЧАСТЬ (КВИТАНЦИЯ) -->
+    <div class="receipt-part text-center">
+        <div class="fw-bold mb-4">ПАО "Комков Банк"</div>
+        <h5 class="fw-bold">КВИТАНЦИЯ</h5>
+        <div>к приходному кассовому ордеру № {{ order.id }}</div>
+        <div class="mb-4">от «{{ order.date }}»</div>
+
+        <div class="text-start mb-2"><strong>Принято от:</strong><br>{{ order.client }}</div>
+        <div class="text-start mb-2 small text-muted">Паспорт: {{ order.passport }}</div>
+
+        <div class="text-start mb-2"><strong>Основание:</strong><br>Вклад по дог. № {{ order.id }}</div>
+        <div class="text-start mb-2"><strong>Сумма:</strong><br><strong>{{ order.amount|money }} руб.</strong></div>
+        <div class="text-start mb-4"><strong>В том числе:</strong><br>Без налога (НДС)</div>
+
+        <div class="border border-dark p-3 mt-5 d-inline-block">
+            <div class="fw-bold text-uppercase">Штамп</div>
+            <div class="text-muted small">М.П.</div>
+        </div>
+
+        <div class="mt-5 text-start">
+            <div>Кассир:</div>
+            <div>_______________</div>
+            <div class="small">(Комков Я.В.)</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Кнопки -->
+<div class="position-fixed bottom-0 end-0 m-4 no-print">
+    <button onclick="window.print()" class="btn btn-dark btn-lg shadow">Печать ПКО</button>
+    <button onclick="window.close()" class="btn btn-secondary btn-lg shadow ms-2">Закрыть</button>
+</div>
+
+</body>
+</html>

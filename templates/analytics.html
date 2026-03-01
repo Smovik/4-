@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center mb-5 animate__animated animate__fadeInDown">
+    <h2 class="text-white text-uppercase fw-light" style="letter-spacing: 8px; font-size: 1.4rem;">Аналитический Терминал</h2>
+    <div class="d-inline-flex align-items-center gap-3 mt-3 px-4 py-2 border border-warning border-opacity-20 rounded-0 bg-black bg-opacity-40">
+        <span class="text-muted small text-uppercase" style="letter-spacing: 2px;">Капитализация:</span>
+        <span class="text-warning fw-bold fs-4" style="text-shadow: 0 0 20px rgba(212, 175, 55, 0.6);">{{ total|money }} ₽</span>
+    </div>
+</div>
+
+<!-- Вкладки -->
+<div class="d-flex justify-content-center mb-5">
+    <ul class="nav nav-pills tech-pills" id="pills-tab" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-target="#pills-1" data-bs-toggle="pill">Срезы</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-target="#pills-2" data-bs-toggle="pill">Потоки</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-target="#pills-3" data-bs-toggle="pill">Периоды</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-target="#pills-4" data-bs-toggle="pill">Профиль</button></li>
+    </ul>
+</div>
+
+<!-- ГЛАВНЫЙ БЛОК -->
+<div class="mx-auto overflow-hidden animate__animated animate__fadeInUp" style="max-width: 1100px;">
+    <div class="row g-0 align-items-center">
+        <!-- Область графиков -->
+        <div class="col-lg-7 p-4">
+            <div class="tab-content" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="pills-1"><div class="chart-box"><canvas id="chart1"></canvas></div></div>
+                <div class="tab-pane fade" id="pills-2"><div class="chart-box"><canvas id="chart2"></canvas></div></div>
+                <div class="tab-pane fade" id="pills-3"><div class="chart-box"><canvas id="chart3"></canvas></div></div>
+                <div class="tab-pane fade" id="pills-4"><div class="chart-box"><canvas id="chart4"></canvas></div></div>
+            </div>
+        </div>
+
+        <!-- Инфо-панель -->
+        <div class="col-lg-5 ps-lg-5">
+            <div id="details-default" class="p-4 border-start border-warning border-opacity-10">
+                <h6 class="text-warning text-uppercase small mb-4" style="letter-spacing: 2px;">Контроль данных</h6>
+                <p class="text-muted lh-lg" style="font-size: 0.9rem;">Интерактивная визуализация бизнес-процессов. Используйте элементы графиков для получения расширенной информации по каждому сектору экономики банка.</p>
+                <div class="mt-4 animate__animated animate__pulse animate__infinite">
+                    <i class="fa-solid fa-fingerprint fa-3x text-secondary opacity-20"></i>
+                </div>
+            </div>
+
+            <div id="details-active" style="display: none;" class="p-4 border-start border-warning border-opacity-50 animate__animated animate__fadeIn">
+                <div class="mb-4">
+                    <div id="det-emoji" class="fs-1 mb-2"></div>
+                    <div id="det-label" class="fs-4 text-white fw-bold">---</div>
+                    <div class="text-warning small text-uppercase" style="letter-spacing: 1px;">Аналитическая сводка</div>
+                </div>
+
+                <div class="mb-4">
+                    <div id="det-value" class="display-6 text-white fw-bold">---</div>
+                </div>
+
+                <p id="det-description" class="text-secondary small lh-lg m-0" style="text-align: justify;"></p>
+
+                <div class="mt-5">
+                    <button class="btn btn-sm btn-link text-warning text-decoration-none p-0" onclick="resetDetails()">
+                        <i class="fa-solid fa-xmark me-2"></i> Сбросить фильтр
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tech-pills .nav-link { color: #555; background: transparent; border: none; border-bottom: 1px solid #222; border-radius: 0; padding: 10px 25px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; transition: 0.4s; }
+    .tech-pills .nav-link.active { color: #d4af37; border-bottom: 2px solid #d4af37; background: transparent; }
+    .chart-box { height: 450px; width: 100%; display: flex; align-items: center; justify-content: center; }
+    canvas { cursor: crosshair; }
+    .chart-container { filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.15)); }
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    Chart.defaults.color = '#444';
+    Chart.defaults.font.family = 'Montserrat';
+
+    const infoBase = {
+        "Классический": { emoji: "💰", text: "Фундаментальный продукт. Стабильный приток средств обеспечивает банку необходимый уровень ликвидности." },
+        "Капитализация": { emoji: "📈", text: "Прогрессивный рост. Ориентирован на клиентов, использующих магию сложного процента." },
+        "Ежемесячный": { emoji: "🏦", text: "Стабильный доход. Выбор клиентов, ценящих регулярные выплаты на расчетный счет." },
+        "6 мес.": { emoji: "⏱️", text: "Оперативная гибкость. Позволяет быстро реагировать на изменения рынка." },
+        "12 мес.": { emoji: "⚖️", text: "Сбалансированная стратегия. Идеальное соотношение времени и доходности." },
+        "24 мес.": { emoji: "🛡️", text: "Защищенный горизонт. Надежное размещение капитала под фиксированный процент." },
+        "36 мес.": { emoji: "🏛️", text: "Институциональная лояльность. Ядро стратегического капитала ПАО «Комков Банк»." },
+        "Default": { emoji: "📊", text: "Метрика синхронизирована. Показатель соответствует прогнозной модели." }
+    };
+
+    function showDetails(label, value, suffix = "") {
+        document.getElementById('details-default').style.display = 'none';
+        document.getElementById('details-active').style.display = 'block';
+        const info = infoBase[label] || infoBase["Default"];
+        document.getElementById('det-emoji').innerText = info.emoji;
+        document.getElementById('det-label').innerText = label;
+        document.getElementById('det-value').innerText = value.toLocaleString() + " " + suffix;
+        document.getElementById('det-description').innerText = info.text;
+    }
+
+    function resetDetails() {
+        document.getElementById('details-default').style.display = 'block';
+        document.getElementById('details-active').style.display = 'none';
+    }
+
+    // 1. СТРУКТУРА
+    const c1 = new Chart(document.getElementById('chart1'), {
+        type: 'doughnut',
+        data: { labels: {{ c1_labels|safe }}, datasets: [{ data: {{ c1_values|safe }}, backgroundColor: ['#d4af37', '#8c7124', '#fceeb5', '#333'], borderWidth: 0 }] },
+        options: { cutout: '90%', onClick: (e, active) => { if (active.length > 0) showDetails(c1.data.labels[active[0].index], c1.data.datasets[0].data[active[0].index], "контрактов"); }, plugins: { legend: { display: false } } }
+    });
+
+    // 2. ДИНАМИКА
+    const ctx2 = document.getElementById('chart2').getContext('2d');
+    let g2 = ctx2.createLinearGradient(0, 0, 0, 400);
+    g2.addColorStop(0, 'rgba(212, 175, 55, 0.2)');
+    g2.addColorStop(1, 'transparent');
+    const c2 = new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: {{ c2_labels|safe }},
+            datasets: [{
+                data: {{ c2_values|safe }},
+                borderColor: '#d4af37', backgroundColor: g2, fill: true, tension: 0.4, borderWidth: 2,
+                pointRadius: 6, pointHoverRadius: 10, pointBackgroundColor: '#d4af37', pointBorderColor: '#000', pointBorderWidth: 2
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            onClick: (e, active) => { if (active.length > 0) showDetails("Точка роста", c2.data.datasets[0].data[active[0].index], "₽"); },
+            scales: { x: { display: false }, y: { display: false } }, plugins: { legend: { display: false } }
+        }
+    });
+
+    // 3. СРОКИ
+    const c3 = new Chart(document.getElementById('chart3'), {
+        type: 'polarArea',
+        data: { labels: {{ c3_labels|safe }}, datasets: [{ data: {{ c3_values|safe }}, backgroundColor: ['rgba(212, 175, 55, 0.6)', 'rgba(140, 113, 36, 0.6)', 'rgba(252, 238, 181, 0.6)', 'rgba(82, 67, 22, 0.6)'], borderWidth: 0 }] },
+        options: {
+            scales: { r: { grid: { color: '#222' }, ticks: { display: false } } },
+            onClick: (e, active) => { if (active.length > 0) showDetails(c3.data.labels[active[0].index], c3.data.datasets[0].data[active[0].index], "клиентов"); },
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    // 4. СУММЫ
+    const c4 = new Chart(document.getElementById('chart4'), {
+        type: 'radar',
+        data: { labels: {{ c4_labels|safe }}, datasets: [{ label: 'Средний чек', data: {{ c4_values|safe }}, borderColor: '#d4af37', backgroundColor: 'rgba(212, 175, 55, 0.2)', borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#d4af37' }] },
+        options: {
+            scales: { r: { grid: { color: '#222' }, angleLines: { color: '#222' }, pointLabels: { color: '#888' }, ticks: { display: false } } },
+            onClick: (e, active) => { if (active.length > 0) showDetails(c4.data.labels[active[0].index], c4.data.datasets[0].data[active[0].index], "₽"); },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // АВТО-ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ПРИ ПЕРЕХОДЕ
+    window.addEventListener('load', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabId = urlParams.get('tab');
+        if (tabId) {
+            const tabButton = document.querySelector(`button[data-bs-target="#pills-${tabId}"]`);
+            if (tabButton) {
+                const tab = new bootstrap.Tab(tabButton);
+                tab.show();
+            }
+        }
+    });
+</script>
+{% endblock %}
+
